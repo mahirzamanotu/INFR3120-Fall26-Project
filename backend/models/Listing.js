@@ -4,10 +4,9 @@
 const mongoose = require('mongoose');
 
 // These are the only conditions an item can have.
-// The form dropdown and the validation both use this same list.
+// The validation uses this list, and the API sends it to the front end for the dropdown.
 const CONDITIONS = ['New', 'Like New', 'Good', 'Fair', 'Poor'];
 
-// The schema lists every field a listing has and the rules for each one.
 const listingSchema = new mongoose.Schema(
   {
     // The name of the item, like "Calculus textbook".
@@ -23,14 +22,17 @@ const listingSchema = new mongoose.Schema(
     description: { type: String, required: true, trim: true, maxlength: 500 },
 
     // The email buyers use to contact the seller.
-    sellerEmail: { type: String, required: true, trim: true, lowercase: true, maxlength: 100 }
+    sellerEmail: { type: String, required: true, trim: true, lowercase: true, maxlength: 100 },
+
+    // The user who posted the listing.
+    // It stores that user's id, and "ref" says the id belongs to the User model.
+    // Only this user is allowed to edit or delete the listing.
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
   },
-  // timestamps adds createdAt and updatedAt dates to every listing automatically.
+  // timestamps adds createdAt and updatedAt dates automatically.
   { timestamps: true }
 );
 
-// The model is what the routes use to save and find listings.
-// MongoDB stores them in a collection called "listings".
 const Listing = mongoose.model('Listing', listingSchema);
 
 module.exports = { Listing, CONDITIONS };

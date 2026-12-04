@@ -1,25 +1,21 @@
-// This file checks the "Post a Listing" form before anything is saved.
-// The browser also checks the form, but users can skip the browser checks.
-// So the server checks every field again here.
+// This file checks listing data before anything is saved.
+// The front end also checks the form, but anyone can send a request
+// straight to the API, so the server checks every field again here.
 
 const { CONDITIONS } = require('../models/Listing');
 
-// This pattern matches a simple email like name@example.com.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// clean turns missing values into an empty string and removes extra spaces.
+// String(...) also handles numbers, since the price arrives as a number.
+const clean = (value) => (value === undefined || value === null ? '' : String(value).trim());
 
-// validateListing takes the submitted form data.
-// It returns the cleaned values and a list of error messages.
+// validateListing returns the cleaned values and a list of error messages.
 // If the errors object is empty, the listing is valid.
-function validateListing(body) {
-  // clean turns missing values into an empty string and removes extra spaces.
-  const clean = (value) => (typeof value === 'string' ? value.trim() : '');
-
+function validateListing(body = {}) {
   const values = {
     title: clean(body.title),
     price: clean(body.price),
     condition: clean(body.condition),
-    description: clean(body.description),
-    sellerEmail: clean(body.sellerEmail).toLowerCase()
+    description: clean(body.description)
   };
 
   // Each problem is saved under the name of the field it belongs to.
@@ -40,7 +36,7 @@ function validateListing(body) {
     errors.price = 'Price must be a number from 0 to 10,000.';
   }
 
-  // The condition must be one of the options in the dropdown.
+  // The condition must be one of the options in the list.
   if (!CONDITIONS.includes(values.condition)) {
     errors.condition = 'Choose a condition from the list.';
   }
@@ -52,12 +48,8 @@ function validateListing(body) {
     errors.description = 'Description must be 10 to 500 characters.';
   }
 
-  // The email must look like a real email address.
-  if (!values.sellerEmail) {
-    errors.sellerEmail = 'Email is required.';
-  } else if (!EMAIL_PATTERN.test(values.sellerEmail)) {
-    errors.sellerEmail = 'Enter a valid email, like name@example.com.';
-  }
+  // The price is saved as a number, not as text.
+  values.price = price;
 
   return { values, errors, isValid: Object.keys(errors).length === 0 };
 }
