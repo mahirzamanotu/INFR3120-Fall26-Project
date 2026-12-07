@@ -1,0 +1,71 @@
+<!-- Hero: the big banner at the top of the home page. -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="eyebrow">The student marketplace</p>
+      <h1>Buy and sell with students on your campus</h1>
+      <p class="lead">
+        Post the textbooks, electronics and dorm items you no longer need,
+        and find what you need from people nearby.
+      </p>
+      <div class="hero-actions">
+        <!-- The hero button opens the form. Logged-out users are sent to Login first. -->
+        <a routerLink="/listings/new" class="btn btn-large btn-accent">Post a Listing</a>
+        <a routerLink="/listings" class="btn btn-large btn-ghost">Browse Listings</a>
+      </div>
+      @if (!auth.isLoggedIn()) {
+        <p class="hero-note">New here? <a routerLink="/register">Create a free account</a></p>
+      }
+    </div>
+    <img class="hero-logo" src="logo.svg" alt="" width="220" height="220" />
+  </div>
+</section>
+
+<!-- Three steps that explain how the site works. -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">How it works</h2>
+    <div class="steps">
+      <div class="step card">
+        <span class="step-num">1</span>
+        <h3>Create an account</h3>
+        <p>Register with your name, email and a password. It only takes a minute.</p>
+      </div>
+      <div class="step card">
+        <span class="step-num">2</span>
+        <h3>Post your item</h3>
+        <p>Add a name, price, condition and description. You can edit or delete it any time.</p>
+      </div>
+      <div class="step card">
+        <span class="step-num">3</span>
+        <h3>Meet on campus</h3>
+        <p>Buyers email you directly, and you arrange a safe meetup on campus.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A preview of the newest listings. It only shows if there are any. -->
+@if (latest().length > 0) {
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Just posted</h2>
+        <a routerLink="/listings">See all listings &rarr;</a>
+      </div>
+      <div class="listing-grid">
+        <!-- @for repeats this card once for each listing. -->
+        @for (listing of latest(); track listing._id) {
+          <article class="card listing-card">
+            <div class="listing-top">
+              <span class="badge">{{ listing.condition }}</span>
+              <span class="price">{{ listing.price | currency: 'CAD' : 'symbol-narrow' }}</span>
+            </div>
+            <h3>{{ listing.title }}</h3>
+            <p class="muted clamp">{{ listing.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
