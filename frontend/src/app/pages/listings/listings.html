@@ -1,0 +1,61 @@
+<section class="section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1>Listings</h1>
+        <p class="muted">{{ filtered().length }} item{{ filtered().length === 1 ? '' : 's' }} for sale, newest first.</p>
+      </div>
+      <a routerLink="/listings/new" class="btn">+ Post a Listing</a>
+    </div>
+
+    <!-- The search box. [ngModel] shows the value, (ngModelChange) saves what is typed. -->
+    <input
+      class="search"
+      type="search"
+      placeholder="Search listings..."
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="muted center">Loading listings...</p>
+    } @else if (filtered().length === 0) {
+      <!-- Shown when there are no listings, or none match the search. -->
+      <div class="card empty">
+        <h2>No listings found</h2>
+        <p class="muted">Be the first to post something for sale.</p>
+        <a routerLink="/listings/new" class="btn">Post a Listing</a>
+      </div>
+    } @else {
+      <div class="listing-grid">
+        @for (listing of filtered(); track listing._id) {
+          <article class="card listing-card">
+            <div class="listing-top">
+              <span class="badge">{{ listing.condition }}</span>
+              <span class="price">{{ listing.price | currency: 'CAD' : 'symbol-narrow' }}</span>
+            </div>
+            <h3>{{ listing.title }}</h3>
+            <p class="muted clamp">{{ listing.description }}</p>
+
+            <div class="listing-meta">
+              <span>{{ sellerName(listing) }} &middot; {{ listing.createdAt | date: 'mediumDate' }}</span>
+              <a [href]="'mailto:' + listing.sellerEmail">Contact seller</a>
+            </div>
+
+            <!-- Only the person who posted the listing sees these buttons. -->
+            @if (isMine(listing)) {
+              <div class="listing-actions">
+                <a [routerLink]="['/listings', listing._id, 'edit']" class="btn btn-small btn-outline">Edit</a>
+                <button type="button" class="btn btn-small btn-danger" (click)="deleteListing(listing)">Delete</button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
