@@ -1,0 +1,12 @@
+# Netlify settings for the Angular front end.
+
+[build]
+  # The Angular app is inside the frontend folder.
+  base = "frontend"
+
+  # The command that builds the site.
+  command = "npm run build"
+
+  # The folder the build creates. It is inside the base folder.
+  publish = "dist/frontend/browser"
+  
