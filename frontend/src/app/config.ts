@@ -6,4 +6,4 @@ const isLocal = window.location.hostname === 'localhost';
 
 export const API_URL = isLocal
   ? 'http://localhost:3000/api'
-  : 'https://YOUR-RENDER-API.onrender.com/api';
+  : 'https://infr3120-fall26-project-5vg3.onrender.com/api';
