@@ -1,0 +1,86 @@
+<section class="section">
+  <div class="container narrow">
+    <h1>{{ isEdit ? 'Edit Listing' : 'Post a Listing' }}</h1>
+    <p class="muted">All fields are required.</p>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    @if (loaded()) {
+      <!-- #form="ngForm" lets the code check if every field is valid. -->
+      <!-- novalidate turns off the browser's pop-ups, so Angular shows the messages instead. -->
+      <form #form="ngForm" (ngSubmit)="save(form)" class="card form" novalidate>
+
+        <div class="field">
+          <label for="title">Item name</label>
+          <!-- #title="ngModel" lets the template check this one field. -->
+          <input id="title" name="title" type="text" required minlength="3" maxlength="80"
+                 placeholder="e.g. Calculus textbook, 8th edition"
+                 [(ngModel)]="listing.title" #title="ngModel"
+                 [class.invalid]="(title.invalid && title.touched) || fieldErrors()['title']" />
+          @if (title.invalid && title.touched) {
+            <p class="error-text">Item name must be 3 to 80 characters.</p>
+          } @else if (fieldErrors()['title']) {
+            <p class="error-text">{{ fieldErrors()['title'] }}</p>
+          }
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="price">Price ($)</label>
+            <input id="price" name="price" type="number" required min="0" max="10000" step="0.01"
+                   placeholder="e.g. 40"
+                   [(ngModel)]="listing.price" #price="ngModel"
+                   [class.invalid]="(price.invalid && price.touched) || fieldErrors()['price']" />
+            @if (price.invalid && price.touched) {
+              <p class="error-text">Price must be a number from 0 to 10,000.</p>
+            } @else if (fieldErrors()['price']) {
+              <p class="error-text">{{ fieldErrors()['price'] }}</p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="condition">Condition</label>
+            <select id="condition" name="condition" required
+                    [(ngModel)]="listing.condition" #condition="ngModel"
+                    [class.invalid]="(condition.invalid && condition.touched) || fieldErrors()['condition']">
+              <option value="">Choose a condition</option>
+              @for (c of conditions(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+            @if (condition.invalid && condition.touched) {
+              <p class="error-text">Choose a condition from the list.</p>
+            } @else if (fieldErrors()['condition']) {
+              <p class="error-text">{{ fieldErrors()['condition'] }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="5" required minlength="10" maxlength="500"
+                    placeholder="What is it, how old is it, and where can buyers pick it up?"
+                    [(ngModel)]="listing.description" #description="ngModel"
+                    [class.invalid]="(description.invalid && description.touched) || fieldErrors()['description']"></textarea>
+          <p class="hint">{{ listing.description.length }} / 500</p>
+          @if (description.invalid && description.touched) {
+            <p class="error-text">Description must be 10 to 500 characters.</p>
+          } @else if (fieldErrors()['description']) {
+            <p class="error-text">{{ fieldErrors()['description'] }}</p>
+          }
+        </div>
+
+        <div class="form-actions">
+          <a routerLink="/listings" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : (isEdit ? 'Save Changes' : 'Post Listing') }}
+          </button>
+        </div>
+      </form>
+    } @else if (!errorMessage()) {
+      <p class="muted">Loading listing...</p>
+    }
+  </div>
+</section>
