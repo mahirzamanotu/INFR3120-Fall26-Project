@@ -1,0 +1,63 @@
+<section class="section auth-page">
+  <div class="card auth-card">
+    <img src="logo.svg" alt="" width="64" height="64" class="auth-logo" />
+    <h1>Create your account</h1>
+    <p class="muted">Join CampusMarket to start buying and selling.</p>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form #form="ngForm" (ngSubmit)="submit(form)" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" required minlength="3" maxlength="30" autocomplete="username"
+               [(ngModel)]="username" #usernameField="ngModel"
+               [class.invalid]="(usernameField.invalid && usernameField.touched) || fieldErrors()['username']" />
+        @if (usernameField.invalid && usernameField.touched) {
+          <p class="error-text">Username must be 3 to 30 characters.</p>
+        } @else if (fieldErrors()['username']) {
+          <p class="error-text">{{ fieldErrors()['username'] }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required email autocomplete="email"
+               [(ngModel)]="email" #emailField="ngModel"
+               [class.invalid]="(emailField.invalid && emailField.touched) || fieldErrors()['email']" />
+        @if (emailField.invalid && emailField.touched) {
+          <p class="error-text">Enter a valid email, like name&#64;example.com.</p>
+        } @else if (fieldErrors()['email']) {
+          <p class="error-text">{{ fieldErrors()['email'] }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required minlength="6" autocomplete="new-password"
+               [(ngModel)]="password" #passwordField="ngModel"
+               [class.invalid]="passwordField.invalid && passwordField.touched" />
+        @if (passwordField.invalid && passwordField.touched) {
+          <p class="error-text">Password must be at least 6 characters.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password"
+               [(ngModel)]="confirmPassword" #confirmField="ngModel"
+               [class.invalid]="confirmField.touched && confirmPassword !== password" />
+        @if (confirmField.touched && confirmPassword !== password) {
+          <p class="error-text">The passwords do not match.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-block" [disabled]="loading()">
+        {{ loading() ? 'Creating account...' : 'Register' }}
+      </button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a routerLink="/login">Log in</a></p>
+  </div>
+</section>
